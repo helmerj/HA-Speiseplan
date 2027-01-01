@@ -100,12 +100,12 @@ async def test_a_stored_menu_wins_over_the_calendar(hass: HomeAssistant, freezer
         (
             "2027-01-01 09:00:00+01:00",
             ("none", "holiday", "Weihnachtsferien Berlin"),
-            ("none", "holiday", "Weihnachtsferien Berlin"),
+            ("none", "no_menu", None),
         ),
         (
             "2027-01-02 09:00:00+01:00",
             ("none", "weekend", None),
-            ("none", "holiday", "Weihnachtsferien Berlin"),
+            ("none", "no_menu", None),
         ),
         (
             "2027-01-03 09:00:00+01:00",
@@ -127,6 +127,48 @@ async def test_the_end_of_the_ferien(
 
     assert _reason(hass, TODAY) == today
     assert _reason(hass, NEXT) == next_school_day
+
+
+@pytest.mark.parametrize(
+    ("stamp", "target", "expected"),
+    [
+        ("2027-01-01 09:00:00+01:00", "2027-01-04", ("none", "no_menu", None)),
+        ("2027-01-02 09:00:00+01:00", "2027-01-04", ("none", "no_menu", None)),
+        ("2026-10-30 09:00:00+01:00", "2026-11-02", ("none", "no_menu", None)),
+        ("2026-11-13 09:00:00+01:00", "2026-11-16", ("none", "no_menu", None)),
+        (
+            "2026-12-25 09:00:00+01:00",
+            "2026-12-28",
+            ("none", "holiday", "Weihnachtsferien Berlin"),
+        ),
+    ],
+    ids=[
+        "last-ferien-weekday",
+        "ferien-saturday",
+        "last-herbstferien-weekday",
+        "single-free-day",
+        "mid-ferien",
+    ],
+)
+async def test_the_first_school_day_after_a_holiday_is_never_a_holiday(
+    hass: HomeAssistant, freezer, stamp: str, target: str, expected: tuple
+) -> None:
+    freezer.move_to(stamp)
+    await _setup(hass)
+
+    assert hass.states.get(NEXT).attributes["date"] == target
+    assert _reason(hass, NEXT) == expected
+
+
+async def test_the_christmas_ferien_end_on_saturday_the_second(
+    hass: HomeAssistant, freezer
+) -> None:
+    freezer.move_to("2027-01-01 09:00:00+01:00")
+    coordinator = await _setup(hass)
+
+    assert coordinator.no_school[datetime.date(2027, 1, 2)] == "Weihnachtsferien Berlin"
+    assert datetime.date(2027, 1, 3) not in coordinator.no_school
+    assert datetime.date(2027, 1, 4) not in coordinator.no_school
 
 
 async def test_a_friday_before_the_ferien_points_at_them(hass: HomeAssistant, freezer) -> None:

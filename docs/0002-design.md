@@ -947,10 +947,9 @@ reverses "holidays are absence of data" (§4.3, §10 R15) for the two menu senso
   1. a stored menu is shown, even on a calendar holiday (data wins);
   2. `today` on Saturday/Sunday → `reason: weekend`;
   3. the sensor's date is no-school → `reason: holiday`, `holiday: <label>`;
-  4. **end of Ferien:** `next_school_day` whose date is a school day, while *today* is no-school
-     (including a Ferien Saturday) **and a weekend lies between today and that date** → `reason:
-     holiday` with today's label. A weekday public holiday followed by a school day (e.g. Frauentag
-     on a Monday) therefore still shows `no_menu` for Tuesday (code review 2026-11-16);
+  4. ~~**end of Ferien:** `next_school_day` whose date is a school day, while *today* is no-school
+     and a weekend lies between → `reason: holiday` with today's label.~~ **Removed 2027-01-01
+     (HAS-11):** a date is a holiday only when the calendars mark that date itself;
   5. otherwise `reason: no_menu`.
   `next_school_day` keeps its R3 meaning (next weekday).
 - **Card texts** (operator's wording): `holiday` → `Keine Menüinformationen - Ferien`, `no_menu` →
@@ -973,3 +972,13 @@ Assistant's template checks (Spook "unknown referenced attribute") raised a repa
 reading `lines` on a day without a menu. State `none`, `reason`, `holiday`, `weekday` and `date` are
 unchanged; `main` / `side` / `dessert` stay menu-only. Plan:
 `docs/plans/bug-HAS-10-always-publish-lines.md`.
+
+**Amendment 2027-01-01 — a holiday never carries over to the next school day (HAS-11).** Rule 4 of the
+HAS-8 sensor precedence ("end of Ferien") is removed. On Fri 01.01.2027 it reported Mon 04.01.2027 as
+`holiday: Weihnachtsferien Berlin`, borrowing *today's* label, although 04.01 is a regular school day
+and the calendars do not mark it (calovo: DTSTART 2026-12-23, exclusive DTEND 2027-01-03). Operator,
+2027-01-01: Ferien end on the Friday before the weekend when school starts on Monday, so the first
+school day must never show `holiday`. `next_school_day` is now `holiday` only when its own date is
+no-school (the Friday before the Ferien, mid-Ferien weekends); otherwise `no_menu` or the menu.
+Accepted trade-off: on the last Ferien Friday the card shows `Noch keine Menüinformationen vorhanden`
+for Monday until that week's PDF arrives. Plan: `docs/plans/bug-HAS-11-ferien-end-carry-over.md`.

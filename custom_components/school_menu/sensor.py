@@ -141,13 +141,7 @@ class SchoolMenuSensor(CoordinatorEntity[SchoolMenuCoordinator], SensorEntity):
         return attributes
 
     def _holiday(self, day: datetime.date) -> str | None:
-        no_school = self.coordinator.no_school
-        if day in no_school:
-            return no_school[day]
-        today = dt_util.now().date()
-        if self._which == SENSOR_NEXT_SCHOOL_DAY and (day - today).days > 1:
-            return no_school.get(today)
-        return None
+        return self.coordinator.no_school.get(day)
 
 
 class LastImportSensor(CoordinatorEntity[SchoolMenuCoordinator], SensorEntity):
