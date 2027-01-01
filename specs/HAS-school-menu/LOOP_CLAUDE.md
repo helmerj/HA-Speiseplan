@@ -53,3 +53,6 @@ review approved in round 2. Gates need the venv on PATH: `PATH="$PWD/.venv/bin:$
 - Coordinator listener fan-out is invisible in state-change events (identical writes are dropped);
   count `async_add_listener` callbacks to test "no listener update".
 - A byte-for-byte artefact test (README == card) kills every mutant; deselect it for mutation runs.
+- Install test deps under HA's pins, or a newer transitive package (habluetooth 10.x) breaks every
+  test in setup: `pip install -r requirements-test.txt -c <homeassistant>/package_constraints.txt`
+  after a first plain install (HAS-12; CI does the same).
