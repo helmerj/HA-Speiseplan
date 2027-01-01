@@ -112,11 +112,13 @@ class SchoolMenuSensor(CoordinatorEntity[SchoolMenuCoordinator], SensorEntity):
                 ATTR_WEEKDAY: GERMAN_WEEKDAYS[today.weekday()],
                 ATTR_DATE: today.isoformat(),
                 ATTR_REASON: REASON_WEEKEND,
+                ATTR_LINES: [],
             }
 
         attributes: dict[str, Any] = {
             ATTR_WEEKDAY: GERMAN_WEEKDAYS[day.weekday()],
             ATTR_DATE: day.isoformat(),
+            ATTR_LINES: [],
         }
         menu = self.coordinator.menu_for(day)
         if menu is None or not menu.lines:
