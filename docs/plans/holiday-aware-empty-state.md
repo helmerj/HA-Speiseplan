@@ -60,10 +60,10 @@ integration, so the website source (HAS-7) also polls through whole Ferien weeks
 3. **Sensor precedence.** Stored menu → menu. Else weekend (`today` only) → `weekend`. Else date in
    `no_school` → `reason: holiday`, extra attribute `holiday: <label>`. Else `no_menu`. State stays the
    literal `none` (§10 R1). `next_school_day` keeps its R3 meaning (next weekday), so during Ferien it
-   shows `holiday` too. **End of Ferien:** while *today* is a no-school day (incl. a Ferien
+   shows `holiday` too. ~~**End of Ferien:** while *today* is a no-school day (incl. a Ferien
    Saturday), `next_school_day` without a menu reports `holiday` with today's label even when its
    own date is a school day; from the first day that is not no-school (usually the Sunday before
-   school) it reports `no_menu`.
+   school) it reports `no_menu`.~~ *Superseded 2027-01-01 by HAS-11: a holiday never carries over to the next school day (`docs/plans/bug-HAS-11-ferien-end-carry-over.md`).*
 4. **Card.** The README's Mushroom card (and its byte-identical test copy) picks the text from
    `reason`.
 5. **Website source.** `async_check_website` also returns without a request when all five weekdays
