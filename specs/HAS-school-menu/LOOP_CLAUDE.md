@@ -21,6 +21,7 @@ the per-iteration journal belongs in `LOOP_STATE.md`.
 - The second menu sensor is the **next weekday** — Fri, Sat and Sun all resolve to Monday — and is
   named for it: `sensor.school_menu_next_school_day` (renamed from `_tomorrow` 2026-09-26).
 - Allergen codes are **stripped and discarded**; no `allergens` attribute, no `*_raw`.
+- `lines` is **always published** on both menu sensors, `[]` without a menu (HAS-10, 2027-01-01).
 - Parsing is **lenient**: 1–5 lines per day; >3 keeps all and warns; a 0-line day is omitted and warns.
 - Parser has two seams: `extract_lines(bytes)` (only pypdf caller) and `parse_lines(lines)`.
   Edge cases are **string lists**, never synthetic PDF fixtures.

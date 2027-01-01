@@ -16,7 +16,8 @@ Assistant sensors, so today's lunch and the next school day's are on the dashboa
 | `update.school_menu_version` | `on` when a newer School Menu release is out; installs it through the Marketplace (HACS) |
 
 Each menu sensor also exposes `main`, `side`, `dessert` (positional, not semantic), the full `lines`
-list, `weekday`, `date`, `source_file` and `ingested_at`.
+list, `weekday`, `date`, `source_file` and `ingested_at`. `lines` is always present: on a day without a
+menu (state `none`, with `reason` `weekend`, `holiday` or `no_menu`) it is `[]`.
 
 ## Requirements
 

@@ -345,3 +345,43 @@ async def test_a_time_zone_change_refreshes_the_holidays(hass: HomeAssistant, fr
         await hass.async_block_till_done()
 
     assert refresh.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("stamp", "menu", "reason", "today_lines", "next_lines"),
+    [
+        ("2027-01-01 09:00:00+01:00", False, "holiday", [], []),
+        ("2027-01-04 09:00:00+01:00", False, "no_menu", [], []),
+        ("2027-01-02 09:00:00+01:00", False, "weekend", [], []),
+        ("2027-01-04 09:00:00+01:00", True, None, ["Pasta", "Salat"], ["Reis"]),
+    ],
+    ids=["holiday", "no_menu", "weekend", "menu"],
+)
+async def test_both_menu_sensors_always_publish_lines(
+    hass: HomeAssistant,
+    freezer,
+    stamp: str,
+    menu: bool,
+    reason: str | None,
+    today_lines: list[str],
+    next_lines: list[str],
+) -> None:
+    freezer.move_to(stamp)
+    coordinator = await _setup(hass)
+    if menu:
+        week = ParsedWeek(
+            week_start=datetime.date(2027, 1, 4),
+            days=(
+                DayMenu(date=datetime.date(2027, 1, 4), lines=("Pasta", "Salat")),
+                DayMenu(date=datetime.date(2027, 1, 5), lines=("Reis",)),
+            ),
+            source_file="plan.pdf",
+            content_hash="h53",
+        )
+        await coordinator.async_import_week(week, source=SOURCE_MANUAL)
+        await hass.async_block_till_done()
+
+    today = hass.states.get(TODAY).attributes
+    assert today.get("reason") == reason
+    assert today.get("lines") == today_lines
+    assert hass.states.get(NEXT).attributes.get("lines") == next_lines

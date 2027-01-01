@@ -265,7 +265,7 @@ re-import — impossible in practice, because the IMAP search window is 14 days.
 | `weekday` | German name, e.g. `Montag` (`Samstag`/`Sonntag` on weekends) |
 | `date` | ISO date of the day being shown, e.g. `2026-09-28` |
 | `main` / `side` / `dessert` | positional lines 1/2/3; `None` when that line does not exist |
-| `lines` | full list, the honest representation — holds 4–5 entries if the PDF ever has them |
+| `lines` | full list, the honest representation — holds 4–5 entries if the PDF ever has them. **Always present** (amendment 2027-01-01, HAS-10): `[]` when the state is `none` |
 | `source_file`, `ingested_at` | provenance of the week this day came from |
 | `reason` | only when state is `none`: `weekend`, `holiday` (amendment 2026-11-16, HAS-8) or `no_menu` |
 | `holiday` | only with `reason: holiday`: the calendar label, e.g. `Weihnachtsferien Berlin` or `Feiertag` |
@@ -966,3 +966,10 @@ unique id (the GitHub repository id). `async_install` looks the entity up under 
 then `hacs` (older installs); neither → the translated "install via the Marketplace (HACS)" error.
 Errors from the store, such as the Marketplace's one-time "accept the warning first", pass through
 `install_failed` with their text. Plan: `docs/plans/bug-HAS-9-marketplace-install.md`.
+
+**Amendment 2027-01-01 — `lines` is always published (HAS-10).** Both menu sensors set `lines` on
+every day: the menu's lines on a menu day, `[]` with `reason: weekend`, `holiday` or `no_menu`. Home
+Assistant's template checks (Spook "unknown referenced attribute") raised a repair for every template
+reading `lines` on a day without a menu. State `none`, `reason`, `holiday`, `weekday` and `date` are
+unchanged; `main` / `side` / `dessert` stay menu-only. Plan:
+`docs/plans/bug-HAS-10-always-publish-lines.md`.
